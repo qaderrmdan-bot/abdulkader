@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Insurance System - Stable Version</title>
+    <style>
+        body { font-family: sans-serif; margin: 0; background-color: #f5f5f5; }
+        .header { background: #fff; padding: 10px 20px; border-bottom: 1px solid #ddd; font-weight: bold; }
+        .container { padding: 20px; }
+        .card { background: #fff; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .card-header { padding: 10px 15px; border-bottom: 1px solid #eee; color: #0056b3; font-weight: bold; }
+        table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        th { background: #004085; color: white; text-align: left; padding: 10px; }
+        td { padding: 10px; border-bottom: 1px solid #eee; }
+        .upload-area { padding: 40px; border: 2px dashed #007bff; margin: 15px; text-align: center; background: #f8fbff; }
+        
+        /* تنسيق القائمة المنسدلة الجديدة */
+        .dropdown-container { margin: 15px; text-align: left; }
+        .dropdown-select { 
+            padding: 8px; 
+            border-radius: 4px; 
+            border: 1px solid #ccc; 
+            width: 200px; 
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .footer-bar {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            padding: 12px; text-align: center; font-size: 14px; font-weight: bold;
+            display: flex; justify-content: center; align-items: center; min-height: 40px;
+        }
+        .orange-theme { background-color: #ff8c00; color: white; }
+        .buttons-theme { background-color: #f1f1f1; border-top: 1px solid #ccc; color: #333; }
+        .btn-check { background-color: #28a745; color: white; border: none; padding: 8px 20px; border-radius: 4px; cursor: pointer; margin: 0 10px; font-size: 16px; }
+        .btn-cancel { background-color: #dc3545; color: white; border: none; padding: 8px 20px; border-radius: 4px; cursor: pointer; margin: 0 10px; font-size: 16px; }
+    </style>
+</head>
+<body>
+
+<div class="header">File Upload Dashboard</div>
+
+<div class="container">
+    <div class="card">
+        <div class="card-header">Add File</div>
+        
+        <div class="dropdown-container">
+            <label for="typeSelect" style="display:block; margin-bottom:5px; font-size:12px; color:#666;">Select Type:</label>
+            <select id="typeSelect" class="dropdown-select">
+                <option value="auto">auto</option>
+                <option value="Applicance">Applicance</option>
+            </select>
+        </div>
+
+        <div class="upload-area">
+            <input type="file" id="uploadInput">
+            <p>Browse or Drag and Drop files here (PDF only)</p>
+        </div>
+        <table>
+            <thead>
+                <tr><th>Name</th><th>Type</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>1000592210.pdf</td><td>Medical Report</td><td><button style="color:white; background:#007bff; border:none; padding:4px 8px; border-radius:3px;">Download</button></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div id="dynamicFooter" class="footer-bar orange-theme">
+        <span id="timerContent">
+            ⚠️ A waiting period is active... Remaining: <span id="timerValue">01:00</span>
+        </span>
+        <div id="actionButtons" style="display: none;">
+            <button id="checkBtn" class="btn-check" onclick="alert('تم الموافقة!')">✔️ موافق</button>
+            <button id="cancelBtn" class="btn-cancel">✖️ إلغاء</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 1. إدارة وقت النهاية في الذاكرة
+    let endTime = localStorage.getItem('end_time');
+    
+    if (!endTime) {
+        endTime = Date.now() + 60000; // تحديد دقيقة واحدة من الآن
+        localStorage.setItem('end_time', endTime);
+    }
+
+    const timerValue = document.getElementById('timerValue');
+    const timerContent = document.getElementById('timerContent');
+    const actionButtons = document.getElementById('actionButtons');
+    const footer = document.getElementById('dynamicFooter');
+
+    function checkStatus() {
+        let now = Date.now();
+        let remaining = Math.round((endTime - now) / 1000);
+
+        if (remaining <= 0) {
+            timerContent.style.display = "none";
+            actionButtons.style.display = "block";
+            footer.className = "footer-bar buttons-theme";
+        } else {
+            let mins = Math.floor(remaining / 60);
+            let secs = remaining % 60;
+            timerValue.innerText = (mins < 10 ? "0" + mins : mins) + ":" + (secs < 10 ? "0" + secs : secs);
+        }
+    }
+
+    checkStatus();
+
+    setInterval(() => {
+        let now = Date.now();
+        if (endTime && now >= endTime) {
+            checkStatus();
+        }
+    }, 500);
+</script>
+</body>
+</html>
